@@ -1,8 +1,17 @@
 {
-  "versao": "0.1",
-  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.1.exe",
-  "sha256": "7dd44554c46826927ccb61a63d1aadaa4d92c8aca6463b8879639d2e62439a74",
+  "versao": "0.2",
+  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.2.exe",
+  "sha256": "63f1962c7752c81e7124b3121f8eca04a10f9686c1e5eaa93099b5c9d0d09cd9",
   "novidades": [
+    {
+      "versao": "0.2",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Instalador para Windows, com ícone na área de trabalho e desinstalador.",
+        "O programa agora mostra nome, ícone e versão nas propriedades do arquivo.",
+        "A tela do Holyrics explica onde criar o token e que a opção Web, paga, não é necessária."
+      ]
+    },
     {
       "versao": "0.1",
       "data": "24/12/2026",
