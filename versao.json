@@ -1,0 +1,17 @@
+{
+  "versao": "0.1",
+  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.1.exe",
+  "sha256": "7dd44554c46826927ccb61a63d1aadaa4d92c8aca6463b8879639d2e62439a74",
+  "novidades": [
+    {
+      "versao": "0.1",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Ouve a pregação e reconhece a referência bíblica falada em português.",
+        "Envia o versículo ao Holyrics, com a Bíblia instalada nele.",
+        "Dizer “próximo”, “anterior” ou “volta” passa os versículos.",
+        "Botão Atualizar e esta tela de melhorias."
+      ]
+    }
+  ]
+}
