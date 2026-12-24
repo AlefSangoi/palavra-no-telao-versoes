@@ -6,7 +6,7 @@
       "versao": "0.4",
       "data": "24/12/2026",
       "melhorias": [
-        "O programa ficou mais simples por dentro, para o antivírus da Microsoft não barrar o download.",
+        "O programa ficou mais simples por dentro e não troca mais os próprios arquivos sozinho.",
         "O botão Atualizar agora baixa o instalador novo pelo navegador. Abra o arquivo e ele troca a versão, guardando suas configurações."
       ]
     },
