@@ -1,0 +1,73 @@
+{
+  "versao": "0.3",
+  "arquivos": [
+    {
+      "nome": "app.js",
+      "sha256": "3b46563a2d2c5b5834bd61a7eeb9f710872d3f285f12b52d8275b65b7cbfd834"
+    },
+    {
+      "nome": "biblia.json",
+      "sha256": "0f7e247d2f499a730972c1f6f8c1cebf7f0b36ce31fc7c30cd01e2ca46b8e419"
+    },
+    {
+      "nome": "escuta.js",
+      "sha256": "49f066d471097d59da7fa4d72f1d8565e56104e154ad4a62a98290ee4e46dba0"
+    },
+    {
+      "nome": "fundo.js",
+      "sha256": "7b5fd5de0800d991b99cfdfd98593e304cb1ddf83fd8c76bbcdfc933e9e41458"
+    },
+    {
+      "nome": "icone128.png",
+      "sha256": "89e6d43d7505453592e11b3e4d440a67b5b3c06a840e6212430ff5dd3e15952b"
+    },
+    {
+      "nome": "index.html",
+      "sha256": "cdec54591c26a44fcec41d620b9d011c4c83e894ea994dd84d946e976ae9135d"
+    },
+    {
+      "nome": "manifest.json",
+      "sha256": "e5013a411cc8e22ee2362c1c38f93f33c8e888e48c34643ebffb3bdbb3647b54"
+    },
+    {
+      "nome": "novidades.json",
+      "sha256": "0698a748c6af321063f7a62bab21c85f357221d23b06a147915af47c38190f64"
+    },
+    {
+      "nome": "ponte.js",
+      "sha256": "fcd551f82f8626f0b41ce62e4fc7118abc2ab35e67f06b264f1ac5a286ea8760"
+    }
+  ],
+  "novidades": [
+    {
+      "versao": "0.3",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Responde melhor quando a pessoa fala rápido e emenda uma frase na outra.",
+        "Aceita mais jeitos de avançar e voltar: “passar”, “passou”, “o próximo versículo”, “voltar”.",
+        "Troca a versão da Bíblia pela voz no Holyrics: diga “Nova Almeida Atualizada”, “NVI” ou “King James 1611”.",
+        "Escolha da entrada de som, para usar o cabo da mesa, com medidor de nível.",
+        "Botão para copiar o que foi ouvido, útil para corrigir erros."
+      ]
+    },
+    {
+      "versao": "0.2",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Instalador para Windows, com ícone na área de trabalho e desinstalador.",
+        "O programa agora mostra nome, ícone e versão nas propriedades do arquivo.",
+        "A tela do Holyrics explica onde criar o token e que a opção Web, paga, não é necessária."
+      ]
+    },
+    {
+      "versao": "0.1",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Ouve a pregação e reconhece a referência bíblica falada em português.",
+        "Envia o versículo ao Holyrics, com a Bíblia instalada nele.",
+        "Dizer “próximo”, “anterior” ou “volta” passa os versículos.",
+        "Botão Atualizar e esta tela de melhorias."
+      ]
+    }
+  ]
+}

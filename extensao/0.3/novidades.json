@@ -1,0 +1,32 @@
+[
+  {
+    "versao": "0.3",
+    "data": "24/12/2026",
+    "melhorias": [
+      "Responde melhor quando a pessoa fala rápido e emenda uma frase na outra.",
+      "Aceita mais jeitos de avançar e voltar: “passar”, “passou”, “o próximo versículo”, “voltar”.",
+      "Troca a versão da Bíblia pela voz no Holyrics: diga “Nova Almeida Atualizada”, “NVI” ou “King James 1611”.",
+      "Escolha da entrada de som, para usar o cabo da mesa, com medidor de nível.",
+      "Botão para copiar o que foi ouvido, útil para corrigir erros."
+    ]
+  },
+  {
+    "versao": "0.2",
+    "data": "24/12/2026",
+    "melhorias": [
+      "Instalador para Windows, com ícone na área de trabalho e desinstalador.",
+      "O programa agora mostra nome, ícone e versão nas propriedades do arquivo.",
+      "A tela do Holyrics explica onde criar o token e que a opção Web, paga, não é necessária."
+    ]
+  },
+  {
+    "versao": "0.1",
+    "data": "24/12/2026",
+    "melhorias": [
+      "Ouve a pregação e reconhece a referência bíblica falada em português.",
+      "Envia o versículo ao Holyrics, com a Bíblia instalada nele.",
+      "Dizer “próximo”, “anterior” ou “volta” passa os versículos.",
+      "Botão Atualizar e esta tela de melhorias."
+    ]
+  }
+]

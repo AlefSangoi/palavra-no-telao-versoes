@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Palavra no Telão</title>
+<meta name="claude:search" content="Programa de projeção para igrejas em português do Brasil. Ouve a pregação pelo microfone, reconhece a referência bíblica falada e mostra o versículo no telão. Tem mesa de operação com modo automático e manual, transcrição ao vivo, busca digitada, temas e uma tela separada para o projetor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24142b;--mesa:#321d3b;--linha:#573a62;--ink:#fbf1f4;--fraco:#cdb4d0;--acento:#ff7d5c;--acento-ink:#2a0d08;--rosa:#f3b6c8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button,select,.bt{min-height:44px;border:1px solid var(--linha);background:var(--mesa);border-radius:8px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font-weight:500}
+button:hover,.bt:hover{border-color:var(--rosa)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--rosa);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;max-width:1360px;margin:auto}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700;margin-right:auto}
+h2{font-size:17px;margin:0 0 10px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:24px;padding:0 20px 28px;max-width:1360px;margin:auto}
+.slide{position:relative;container-type:size;overflow:hidden;background:#1a0d20;color:#fff}
+.previa{aspect-ratio:16/9;border-radius:10px;width:100%}
+.slide .miolo{position:absolute;inset:7cqh 7cqw;display:flex;flex-direction:column;justify-content:center;gap:4cqh;text-align:center;transition:opacity .25s}
+.slide.apagado .miolo{opacity:0}
+.slide p{margin:0;font-weight:600;line-height:1.24;text-wrap:balance}
+.slide b{font-size:max(4.6cqh,13px);font-weight:600;color:var(--ref,#ffb59f)}
+.vitral{background:radial-gradient(90% 120% at 12% 0,#8d2f56 0,transparent 60%),radial-gradient(80% 110% at 95% 100%,#c4553a 0,transparent 55%),#3a1747}
+.aurora{background:linear-gradient(160deg,#0e5a73,#1b3f86 55%,#43257a);--ref:#a8ecff}
+.papel{background:#fff6ee;color:#2b1420;--ref:#a83a1c}
+.preto{background:#000;--ref:#ffb59f}
+.controles{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 22px}
+.ouvir{background:var(--acento);color:var(--acento-ink);border-color:var(--acento);font-weight:700;padding:0 22px}
+.ouvir.on{background:var(--ink);border-color:var(--ink)}
+.modo{display:flex;border:1px solid var(--linha);border-radius:8px;overflow:hidden}
+.modo button{border:0;border-radius:0;background:none}
+.modo button[aria-pressed=true]{background:var(--rosa);color:#35121f;font-weight:700}
+form{display:flex;gap:10px;margin-bottom:22px}
+input{flex:1;min-height:48px;border-radius:8px;border:1px solid var(--linha);background:#1b0e21;padding:0 14px}
+input::placeholder{color:var(--fraco)}
+.lista{list-style:none;margin:0;padding:0}
+.versos{max-height:330px;overflow-y:auto}
+.versos button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;justify-content:start;text-align:left;width:100%;border:0;border-radius:6px;background:none;padding:9px 10px;align-items:start;font-weight:400}
+.versos span:first-child{color:var(--rosa);font-weight:700}
+.versos button:hover{background:var(--mesa)}
+.versos [aria-current=true]{background:var(--acento);color:var(--acento-ink)}
+.versos [aria-current=true] span:first-child{color:inherit}
+#ligacao{background:var(--mesa);border-radius:10px;padding:16px}
+#ligacao form{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px;margin:0}
+#ligacao label{display:grid;gap:4px;font-size:15px}#ligacao .toda{grid-column:1/-1}
+#ligacao input,#ligacao select{width:100%;min-height:44px;background:#1b0e21}
+#ligacao p{margin:0;font-size:15px}
+aside{display:flex;flex-direction:column;gap:22px}
+#som{margin-bottom:12px}#som label{display:grid;gap:4px;font-size:15px}#som select{width:100%;background:#1b0e21}#som small{font-size:14px}
+.nivel{height:10px;background:#1b0e21;border-radius:5px;overflow:hidden;margin:10px 0 4px}.nivel i{display:block;height:100%;width:0;background:var(--acento);transition:width .08s linear}
+.fala{background:#1b0e21;border-radius:10px;padding:16px;min-height:150px;max-height:230px;overflow-y:auto;font-size:18px}
+.fala p{margin:0 0 6px}.fala .agora{color:var(--rosa)}
+.aviso{background:var(--rosa);color:#35121f;padding:12px 16px;border-radius:8px;margin:0}
+.achados li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--linha)}
+.achados strong{font-size:18px}.achados small{color:var(--fraco);font-size:14px;display:block}
+.achados button{grid-row:1;grid-column:2}
+.fraco{color:var(--fraco)}
+dialog{background:var(--mesa);color:var(--ink);border:1px solid var(--linha);border-radius:12px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:85vh;overflow-y:auto}
+dialog::backdrop{background:#120817cc}
+dialog h2{font-size:26px}dialog h3{margin:20px 0 4px;font-size:18px}dialog ul{margin:0;padding-left:20px}dialog .controles{margin:22px 0 0}
+#sitAtual:empty{display:none}#versaoApp.nova{background:var(--acento);color:var(--acento-ink);border-color:var(--acento);font-weight:700}
+footer{max-width:1360px;margin:auto;padding:0 20px 28px;color:var(--fraco);font-size:14px}
+#telao{position:fixed;inset:0}
+#telao .slide{width:100%;height:100%}
+#telao .barra{position:absolute;left:0;right:0;bottom:24px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;padding:0 16px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}h1{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<div id="mesa">
+<header>
+  <h1>Palavra no Telão</h1>
+  <button class="ouvir" id="ouvir" disabled>Carregando a Bíblia</button>
+  <div class="modo" role="group" aria-label="Modo de projeção">
+    <button id="auto" aria-pressed="true">Automático</button><button id="manual" aria-pressed="false">Manual</button>
+  </div>
+  <a class="bt" id="abrir" href="#telao" target="_blank" rel="noopener">Abrir telão</a>
+  <button id="versaoApp" hidden></button>
+  <claude-share></claude-share>
+</header>
+<main>
+  <section>
+    <div class="slide previa vitral apagado" id="previa"><div class="miolo"><p></p><b></b></div></div>
+    <div class="controles">
+      <button id="ant" disabled>Anterior</button><button id="prox" disabled>Próximo</button>
+      <button id="apagar" disabled>Apagar tela</button><button id="cheia">Tela cheia</button>
+      <select id="tema" aria-label="Tema do telão"><option value="vitral">Tema vitral</option><option value="aurora">Tema aurora</option><option value="papel">Tema claro</option><option value="preto">Tema preto</option></select>
+    </div>
+    <form id="busca"><input id="ref" autocomplete="off" aria-label="Referência" placeholder="Digite uma referência, como Romanos 8:28"><button>Mostrar</button></form>
+    <h2 id="tcap">Capítulo aberto</h2>
+    <ol class="lista versos" id="versos"><li class="fraco">Os versículos do capítulo aparecem aqui para você clicar.</li></ol>
+  </section>
+  <aside>
+    <div id="ligacao" hidden><h2>Projetar pelo programa da igreja</h2>
+      <form id="fligacao">
+        <label class="toda">Programa<select id="destino"><option value="">Só o Palavra no Telão</option><option value="holyrics">Holyrics</option></select></label>
+        <label class="prog">Endereço (IP)<input id="ip" autocomplete="off"></label><label class="prog">Porta<input id="porta" inputmode="numeric" autocomplete="off"></label>
+        <label class="toda hol">Token do Holyrics<input id="token" type="password" autocomplete="off"></label>
+        <label class="toda hol">Versão da Bíblia no Holyrics<select id="versao"><option value="">A que estiver em uso no Holyrics</option></select></label>
+        <p class="toda fraco" id="dica"></p>
+        <button class="toda">Salvar e testar</button>
+        <p class="toda" id="sit" role="status"></p>
+      </form></div>
+    <p class="aviso" id="aviso" role="status" hidden></p>
+    <div><h2>O que está sendo falado</h2>
+      <div id="som" hidden><label>Entrada de som<select id="entrada"><option value="">Padrão do Windows</option></select></label>
+        <div class="nivel" role="meter" aria-label="Nível do som" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="nivel"><i></i></div><small id="sitSom" class="fraco">O nível aparece quando você começa a ouvir.</small></div>
+      <div class="fala" id="fala"><p class="fraco">Aperte Começar a ouvir e diga: “Abram em João, capítulo 3, versículo 16”.</p></div>
+      <div class="controles" style="margin-bottom:0"><button id="demo" disabled>Ver demonstração sem microfone</button><button id="copiar">Copiar o que foi ouvido</button></div></div>
+    <div><h2>Versículos detectados</h2><ul class="lista achados" id="achados"><li class="fraco">Nada detectado ainda.</li></ul></div>
+  </aside>
+</main>
+<footer>Texto bíblico: Bíblia Livre (BLIVRE), Copyright © 2018 Diego Santos, Mario Sérgio e Marco Teles. Licença <a style="color:inherit" href="https://creativecommons.org/licenses/by/3.0/br/">Creative Commons Atribuição Brasil</a>. O reconhecimento de voz é feito pelo navegador e pode enviar o áudio ao fabricante dele.</footer>
+</div>
+
+<dialog id="novidades" aria-labelledby="tnov"><h2 id="tnov">Melhorias</h2>
+  <p id="sitAtual" role="status"></p><button class="ouvir" id="atualizar" hidden>Atualizar</button>
+  <div id="listaNov"></div>
+  <div class="controles"><button id="procurar">Procurar atualização</button><button id="fecharNov">Fechar</button></div></dialog>
+
+<div id="telao" hidden><div class="slide vitral apagado" id="grande"><div class="miolo"><p></p><b></b></div></div>
+  <div class="barra" id="barra"><span id="espera">Telão pronto. Aguardando a mesa.</span><button id="cheia2">Tela cheia</button></div></div>
+
+<script src="ponte.js"></script>
+<script src="escuta.js"></script>
+<script src="app.js"></script>
+</body></html>
