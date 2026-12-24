@@ -1,8 +1,19 @@
 {
-  "versao": "0.2",
-  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.2.exe",
-  "sha256": "63f1962c7752c81e7124b3121f8eca04a10f9686c1e5eaa93099b5c9d0d09cd9",
+  "versao": "0.3",
+  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.3.exe",
+  "sha256": "bf039940575e3da764ba0293ee906ee9f55475fe47f6db71f9471b29a5f6126a",
   "novidades": [
+    {
+      "versao": "0.3",
+      "data": "24/12/2026",
+      "melhorias": [
+        "Responde melhor quando a pessoa fala rápido e emenda uma frase na outra.",
+        "Aceita mais jeitos de avançar e voltar: “passar”, “passou”, “o próximo versículo”, “voltar”.",
+        "Troca a versão da Bíblia pela voz no Holyrics: diga “Nova Almeida Atualizada”, “NVI” ou “King James 1611”.",
+        "Escolha da entrada de som, para usar o cabo da mesa, com medidor de nível.",
+        "Botão para copiar o que foi ouvido, útil para corrigir erros."
+      ]
+    },
     {
       "versao": "0.2",
       "data": "24/12/2026",
