@@ -1,8 +1,15 @@
 {
-  "versao": "0.3",
-  "url": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-0.3.exe",
-  "sha256": "bf039940575e3da764ba0293ee906ee9f55475fe47f6db71f9471b29a5f6126a",
+  "versao": "0.4",
+  "instalador": "https://raw.githubusercontent.com/AlefSangoi/palavra-no-telao-versoes/main/PalavraNoTelao-Instalador-0.4.exe",
   "novidades": [
+    {
+      "versao": "0.4",
+      "data": "24/12/2026",
+      "melhorias": [
+        "O programa ficou mais simples por dentro, para o antivírus da Microsoft não barrar o download.",
+        "O botão Atualizar agora baixa o instalador novo pelo navegador. Abra o arquivo e ele troca a versão, guardando suas configurações."
+      ]
+    },
     {
       "versao": "0.3",
       "data": "24/12/2026",
