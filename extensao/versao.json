@@ -1,9 +1,9 @@
 {
-  "versao": "0.3",
+  "versao": "0.5",
   "arquivos": [
     {
       "nome": "app.js",
-      "sha256": "3b46563a2d2c5b5834bd61a7eeb9f710872d3f285f12b52d8275b65b7cbfd834"
+      "sha256": "e25f2907b6991ff9cce01ce9ec2511d353abebfff2d8b04557081102f02300a2"
     },
     {
       "nome": "biblia.json",
@@ -23,22 +23,38 @@
     },
     {
       "nome": "index.html",
-      "sha256": "cdec54591c26a44fcec41d620b9d011c4c83e894ea994dd84d946e976ae9135d"
+      "sha256": "da2991bf50b1f08da71538ceed53a8e6528f2d5d1777335bb36db3d70e794a26"
     },
     {
       "nome": "manifest.json",
-      "sha256": "e5013a411cc8e22ee2362c1c38f93f33c8e888e48c34643ebffb3bdbb3647b54"
+      "sha256": "b814777b2052f198d5877c81af2a5c476ead70f8501c34cebe4ce0eec8520293"
     },
     {
       "nome": "novidades.json",
-      "sha256": "0698a748c6af321063f7a62bab21c85f357221d23b06a147915af47c38190f64"
+      "sha256": "1de58a208deacc5118167601862ad59326eb9313e1e05174e41a0fab49701ef5"
     },
     {
       "nome": "ponte.js",
-      "sha256": "fcd551f82f8626f0b41ce62e4fc7118abc2ab35e67f06b264f1ac5a286ea8760"
+      "sha256": "2af3e07a72cf321750417861f6927f753a67d98c1d3187a283101e7520e856a8"
     }
   ],
   "novidades": [
+    {
+      "versao": "0.5",
+      "data": "25/12/2026",
+      "melhorias": [
+        "Envia o versículo ao ProPresenter 7, por uma mensagem chamada Versiculo.",
+        "Envia o versículo ao SPresenter, com um plugin que acompanha o programa."
+      ]
+    },
+    {
+      "versao": "0.4",
+      "data": "24/12/2026",
+      "melhorias": [
+        "O programa ficou mais simples por dentro e não troca mais os próprios arquivos sozinho.",
+        "O botão Atualizar agora baixa o instalador novo pelo navegador. Abra o arquivo e ele troca a versão, guardando suas configurações."
+      ]
+    },
     {
       "versao": "0.3",
       "data": "24/12/2026",

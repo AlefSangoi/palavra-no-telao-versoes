@@ -1,5 +1,5 @@
 /* Na extensão do Chrome, este arquivo faz o papel do programa local (main.go):
-   guarda a configuração e fala com o Holyrics. Fora da extensão, não faz nada. */
+   guarda a configuração e fala com o Holyrics, o ProPresenter ou o SPresenter. Fora da extensão, não faz nada. */
 if (location.protocol === 'chrome-extension:') {
   const PADRAO = { destino: '', ip: '', porta: '', token: '', versao: '' };
   let apagado = false;
@@ -19,6 +19,37 @@ if (location.protocol === 'chrome-extension:') {
     if (/token/i.test(e)) throw Error('o Holyrics recusou o token. Confira o token e as permissões dele');
     throw Error(`o Holyrics recusou ${acao}. Confira as permissões do token` + (/unauthorized_actions/.test(e) ? ': ' + e : ''));
   }
+
+  /* ProPresenter 7: a mensagem Versiculo, com os campos Texto e Referencia */
+  const simples = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const pede = (c, rota, o = {}) => fetch(`http://${c.ip}:${c.porta}${rota}`, { cache: 'no-store', signal: AbortSignal.timeout(4000), ...o });
+  const json = corpo => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+  async function mensagem(c) {
+    const r = await pede(c, '/v1/messages').catch(() => null);
+    if (!r || !r.ok) throw Error('o ProPresenter não respondeu. Veja se ele está aberto e se a rede está ligada nas configurações');
+    const l = await r.json().catch(() => null); if (!Array.isArray(l)) throw Error('não entendi a resposta do ProPresenter');
+    const m = l.find(x => x.id && simples(x.id.name) === 'versiculo');
+    if (!m) throw Error('crie no ProPresenter uma mensagem chamada Versiculo, com os campos de texto Texto e Referencia');
+    if (!(m.tokens || []).some(t => simples(t.name) === 'texto')) throw Error('a mensagem Versiculo do ProPresenter precisa ter um campo de texto chamado Texto');
+    return m;
+  }
+  async function propresenter(c, v) {
+    const m = await mensagem(c), rota = `/v1/message/${encodeURIComponent(m.id.uuid)}/`, valor = { texto: v && v.texto, referencia: v && v.ref };
+    const r = await (v ? pede(c, rota + 'trigger', json(m.tokens.filter(t => simples(t.name) in valor).map(t => ({ name: t.name, text: { text: valor[simples(t.name)] } })))) : pede(c, rota + 'clear')).catch(() => null);
+    if (!r || !r.ok) throw Error('o ProPresenter não aceitou ' + (v ? 'a mensagem' : 'limpar a mensagem'));
+  }
+
+  /* SPresenter: o plugin da pasta spresenter atende pela API de integração */
+  async function spresenter(c, acao, corpo = {}) {
+    if (!c.token) throw Error('falta o token do SPresenter. Crie um em Configurações, API de integração, com a permissão plugins:invoke');
+    const o = json(corpo); o.headers.Authorization = 'Bearer ' + c.token;
+    const r = await pede(c, '/api/v1/plugins/br.palavranotelao.versiculo/requests/' + acao, o).catch(() => null);
+    if (!r) throw Error('o SPresenter não respondeu. Veja se ele está aberto e se a API de integração está ligada');
+    if (r.status === 401 || r.status === 403) throw Error('o SPresenter recusou o token. Confira o token e a permissão plugins:invoke');
+    if (r.status === 404) throw Error('o plugin Palavra no Telão não está ativo no SPresenter. Instale em Configurações, Plugins');
+    if (!r.ok) throw Error(`o SPresenter respondeu com erro ${r.status}`);
+  }
+  let ultimo = null;
   const estado = c => ({ versaoApp: chrome.runtime.getManifest().version, destino: c.destino, ip: c.ip, porta: c.porta, versao: c.versao, temToken: !!c.token });
 
   /* ---------- atualização ----------
@@ -85,6 +116,8 @@ if (location.protocol === 'chrome-extension:') {
       await chrome.storage.local.set({ config: c }); apagado = false;
       const e = estado(c); if (!c.destino) return { ...e, mensagem: 'Projetando pelo próprio Palavra no Telão.' };
       try {
+        if (c.destino === 'propresenter') { await mensagem(c); return { ...e, mensagem: 'ProPresenter conectado e mensagem Versiculo encontrada.' }; }
+        if (c.destino === 'spresenter') { await spresenter(c, 'estado'); return { ...e, mensagem: 'SPresenter conectado.' }; }
         await holyrics(c, 'GetBibleVersionsV2');
         // CheckPermissions não aparece na lista de permissões; só vale quando diz o que falta.
         const falta = await holyrics(c, 'CheckPermissions', { actions: 'ShowVerse,SetF9' }).then(() => '', x => x.message);
@@ -92,11 +125,19 @@ if (location.protocol === 'chrome-extension:') {
       } catch (x) { return { ...e, ok: false, erro: x.message }; }
     },
     '/api/enviar': async v => {
-      const c = await le(); if (apagado) { await holyrics(c, 'SetF9', { enable: false }); apagado = false; }
+      const c = await le(); ultimo = v;
+      if (c.destino === 'propresenter') return propresenter(c, v);
+      if (c.destino === 'spresenter') return spresenter(c, 'mostrar', { livro: v.ref.replace(/ \S+$/, ''), capitulo: v.cap, versiculo: v.ver, texto: v.texto, versao: 'BLIVRE' });
+      if (apagado) { await holyrics(c, 'SetF9', { enable: false }); apagado = false; }
       const n = (x, q) => String(x).padStart(q, '0'), corpo = { id: n(v.livro, 2) + n(v.cap, 3) + n(v.ver, 3) }; if (v.versao || c.versao) corpo.version = v.versao || c.versao;
       await holyrics(c, 'ShowVerse', corpo);
     },
-    '/api/apagar': async a => { await holyrics(await le(), 'SetF9', { enable: a.apagado }); apagado = a.apagado; },
+    '/api/apagar': async a => {
+      const c = await le();
+      if (c.destino === 'propresenter') return a.apagado ? propresenter(c) : ultimo && propresenter(c, ultimo);
+      if (c.destino === 'spresenter') return spresenter(c, 'apagar', { apagado: a.apagado });
+      await holyrics(c, 'SetF9', { enable: a.apagado }); apagado = a.apagado;
+    },
     '/api/atualizacao': async () => {
       if (daLoja) { const r = await chrome.runtime.requestUpdateCheck(); return { nova: r.status === 'update_available', versao: r.version, novidades: [] }; }
       const a = await anuncio(), v = chrome.runtime.getManifest().version;

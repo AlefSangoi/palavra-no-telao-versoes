@@ -1,5 +1,21 @@
 [
   {
+    "versao": "0.5",
+    "data": "25/12/2026",
+    "melhorias": [
+      "Envia o versículo ao ProPresenter 7, por uma mensagem chamada Versiculo.",
+      "Envia o versículo ao SPresenter, com um plugin que acompanha o programa."
+    ]
+  },
+  {
+    "versao": "0.4",
+    "data": "24/12/2026",
+    "melhorias": [
+      "O programa ficou mais simples por dentro e não troca mais os próprios arquivos sozinho.",
+      "O botão Atualizar agora baixa o instalador novo pelo navegador. Abra o arquivo e ele troca a versão, guardando suas configurações."
+    ]
+  },
+  {
     "versao": "0.3",
     "data": "24/12/2026",
     "melhorias": [

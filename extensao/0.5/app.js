@@ -45,10 +45,11 @@ if (canal) canal.onmessage = e => { if (e.data === 'oi') envia(); else recebe(e.
 })();
 function publica(m) { slide = { ...slide, ...m, t: Math.max(Date.now(), slide.t + 1) }; desenha($('previa'), slide); envia(); $('apagar').textContent = slide.apagado ? 'Mostrar tela' : 'Apagar tela'; }
 
-/* ---------- envio ao Holyrics ou ProPresenter (só na versão instalada) ---------- */
+/* ---------- envio ao Holyrics, ProPresenter ou SPresenter (só na versão instalada) ---------- */
 const PROGRAMAS = {
   holyrics: { nome: 'Holyrics', porta: '8091', dica: 'No Holyrics: Arquivo, Configurações, API Server. Ligue só o Local. Em Gerenciar permissões, crie um token com qualquer nome, marque ShowVerse, SetF9 e GetBibleVersionsV2 na coluna Local, e cole o token aqui. A opção Web é paga e não é necessária. Se o Holyrics está neste computador, use o endereço 127.0.0.1.' },
-  propresenter: { nome: 'ProPresenter', porta: '', dica: 'No ProPresenter: ligue a rede em Settings, Network, e copie a porta. Depois crie uma mensagem chamada Versiculo com dois campos de texto: Texto e Referencia.' },
+  propresenter: { nome: 'ProPresenter', porta: '', dica: 'No ProPresenter: ligue a rede em Settings, Network, e copie a porta. Depois crie uma mensagem chamada Versiculo com dois campos de texto: Texto e Referencia, e escolha o tema dela. Se o ProPresenter está neste computador, use o endereço 127.0.0.1.' },
+  spresenter: { nome: 'SPresenter', porta: '5050', dica: 'No SPresenter: em Configurações, Plugins, instale o plugin que você baixa aqui embaixo. Depois, em Configurações, API de integração, ligue a API, crie um token com a permissão plugins:invoke e cole aqui. O versículo usa o tema da sua Bíblia depois que você projetar um versículo por ela uma vez.' },
 };
 let destino = '', fila = Promise.resolve(), pendente = 0, versaoVoz = '', instaladas = [];
 const api = (rota, corpo) => window.Ponte ? Ponte.chama(rota, corpo) : fetch(rota, corpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}).then(r => r.json()).catch(() => ({ ok: false, erro: 'O programa Palavra no Telão foi fechado. Abra de novo.' }));
@@ -71,7 +72,7 @@ const tituloDe = v => (instaladas.find(x => x.versao === v) || {}).titulo || v;
 function escolheVersao(v) { versaoVoz = v; $('versao').value = v; if ($('versao').selectedIndex < 0) $('versao').value = ''; }
 // "Nova Almeida Atualizada": mostra de novo o versículo aberto nessa versão, e os próximos seguem nela.
 function trocaVersao(id) {
-  if (!destino) return LOCAL && avisa('A troca de versão funciona com o Holyrics. Sem ele, só há a Bíblia Livre.');
+  if (destino !== 'holyrics') return LOCAL && avisa('A troca de versão funciona com o Holyrics. Sem ele, só há a Bíblia Livre.');
   const x = instaladas.find(y => y.id === id);
   if (!x) return avisa(`${Escuta.nomeVersao(id)} não apareceu na lista de versões do seu Holyrics.`);
   if (x.versao === versaoVoz) return;
@@ -82,7 +83,7 @@ function mandaVerso() { manda('/api/enviar', { livro: atual.l + 1, cap: atual.c,
 function apagaTela(a) { publica({ apagado: a }); manda('/api/apagar', { apagado: a }); }
 function campos() {
   const d = $('destino').value, p = PROGRAMAS[d];
-  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = d !== 'holyrics');
+  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = d !== 'holyrics'); document.querySelectorAll('#ligacao .tok').forEach(x => x.hidden = !p || d === 'propresenter'); document.querySelector('#ligacao .sp').hidden = d !== 'spresenter'; if (p) $('rotuloToken').textContent = `Token do ${p.nome}`;
   $('dica').textContent = p ? p.dica : 'O versículo aparece no telão deste programa.';
 }
 async function versoes(atualV) {
@@ -138,14 +139,14 @@ $('procurar').onclick = () => { $('sitAtual').textContent = 'Procurando.'; procu
 $('atualizar').onclick = async () => {
   if (ligado) { $('sitAtual').textContent = 'Pare de ouvir antes de atualizar, para não interromper o culto.'; return; }
   const trava = x => { atualizandoJa = x; ['atualizar', 'procurar', 'fecharNov'].forEach(i => { $(i).disabled = x; }); };
-  trava(true); $('sitAtual').textContent = 'Baixando a nova versão. Não feche o programa.';
+  trava(true); $('sitAtual').textContent = 'Preparando a nova versão.';
   const r = await api('/api/atualizar', {}); if (!r.ok) { trava(false); $('sitAtual').textContent = 'Não atualizou: ' + r.erro + '.'; return; }
   if (r.loja) { trava(false); $('sitAtual').textContent = 'Abri a Microsoft Store. Clique em obter atualizações.'; return; }
+  if (r.instalador) { trava(false); location.href = r.instalador; $('sitAtual').textContent = `O instalador da versão ${r.versao} está baixando no navegador. Quando terminar, abra o arquivo: ele troca a versão e guarda suas configurações.`; return; }
   $('sitAtual').textContent = 'Trocando a versão. A página volta sozinha.';
   for (let i = 0; i < 60; i++) {
     await new Promise(z => setTimeout(z, 700)); const e = await api('/api/estado');
     if (e.ok && e.versaoApp === r.versao) return location.reload();
-    if (e.ok && e.erroAtualizacao) { trava(false); $('sitAtual').textContent = 'Não atualizou: ' + e.erroAtualizacao + '.'; return; }
   }
   trava(false); $('sitAtual').textContent = 'O programa não voltou. Abra o Palavra no Telão de novo.';
 };
