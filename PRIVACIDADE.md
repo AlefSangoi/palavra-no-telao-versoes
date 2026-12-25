@@ -22,7 +22,7 @@ Se o programa pedir a conta da igreja e você clicar em Entrar, ele envia ao sit
 
 ## Celular como microfone
 
-A partir da versão 1.1, você pode usar um celular como microfone. O som vai direto do celular para o computador e não passa pelo site. O site fxsuite.com.br guarda por até 12 horas dois recados cifrados, que servem só para um aparelho achar o outro. A chave deles fica no QR code e não é enviada ao site. Para fazer a ligação, os dois aparelhos consultam um servidor da Cloudflare, que vê o endereço de internet deles, e não o som.
+A partir da versão 1.1, você pode usar um celular como microfone. O som vai direto do celular para o computador e não passa pelo site. O site fxsuite.com.br guarda por até 12 horas dois recados cifrados, que servem só para um aparelho achar o outro. A ligação entre os dois fica guardada por até 90 dias sem uso, para você não precisar ler o QR code de novo. A chave deles fica no QR code e não é enviada ao site. Para fazer a ligação, os dois aparelhos consultam um servidor da Cloudflare, que vê o endereço de internet deles, e não o som.
 
 ## Músicas
 
