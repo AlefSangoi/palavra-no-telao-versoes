@@ -1,5 +1,14 @@
 [
   {
+    "versao": "0.6",
+    "data": "25/12/2026",
+    "melhorias": [
+      "Barra de progresso na atualização, com o que falta fazer em cada etapa.",
+      "Se os arquivos novos já estiverem na pasta, o botão Atualizar só recarrega o programa.",
+      "Cada versão aparece uma vez só nesta lista."
+    ]
+  },
+  {
     "versao": "0.5",
     "data": "25/12/2026",
     "melhorias": [

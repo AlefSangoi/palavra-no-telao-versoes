@@ -1,44 +1,62 @@
 {
-  "versao": "0.5",
+  "versao": "0.6",
   "arquivos": [
     {
       "nome": "app.js",
-      "sha256": "e25f2907b6991ff9cce01ce9ec2511d353abebfff2d8b04557081102f02300a2"
+      "sha256": "500e71991b2e2fb7966feb597ffc5b47cbff0873f594fb365080114f06973d85",
+      "tamanho": 31460
     },
     {
       "nome": "biblia.json",
-      "sha256": "0f7e247d2f499a730972c1f6f8c1cebf7f0b36ce31fc7c30cd01e2ca46b8e419"
+      "sha256": "0f7e247d2f499a730972c1f6f8c1cebf7f0b36ce31fc7c30cd01e2ca46b8e419",
+      "tamanho": 3969829
     },
     {
       "nome": "escuta.js",
-      "sha256": "49f066d471097d59da7fa4d72f1d8565e56104e154ad4a62a98290ee4e46dba0"
+      "sha256": "49f066d471097d59da7fa4d72f1d8565e56104e154ad4a62a98290ee4e46dba0",
+      "tamanho": 21344
     },
     {
       "nome": "fundo.js",
-      "sha256": "7b5fd5de0800d991b99cfdfd98593e304cb1ddf83fd8c76bbcdfc933e9e41458"
+      "sha256": "7b5fd5de0800d991b99cfdfd98593e304cb1ddf83fd8c76bbcdfc933e9e41458",
+      "tamanho": 232
     },
     {
       "nome": "icone128.png",
-      "sha256": "89e6d43d7505453592e11b3e4d440a67b5b3c06a840e6212430ff5dd3e15952b"
+      "sha256": "89e6d43d7505453592e11b3e4d440a67b5b3c06a840e6212430ff5dd3e15952b",
+      "tamanho": 2757
     },
     {
       "nome": "index.html",
-      "sha256": "da2991bf50b1f08da71538ceed53a8e6528f2d5d1777335bb36db3d70e794a26"
+      "sha256": "7ca6b4980ab549600e0e92c60954f5a5cdac0a937d73105f911448babb4a8951",
+      "tamanho": 11677
     },
     {
       "nome": "manifest.json",
-      "sha256": "b814777b2052f198d5877c81af2a5c476ead70f8501c34cebe4ce0eec8520293"
+      "sha256": "37d11d77de4f917922b034997606ff620b84e39d8fb93954bfb3495d4171faf8",
+      "tamanho": 619
     },
     {
       "nome": "novidades.json",
-      "sha256": "1de58a208deacc5118167601862ad59326eb9313e1e05174e41a0fab49701ef5"
+      "sha256": "1ba83de487b3b59bc134b16f5671b0233fd17a9578f0fc57dd85234d86d2db6f",
+      "tamanho": 2181
     },
     {
       "nome": "ponte.js",
-      "sha256": "2af3e07a72cf321750417861f6927f753a67d98c1d3187a283101e7520e856a8"
+      "sha256": "619cb8b69270e313e592d625e94bc961808b7439ee9a02830f4be7d63fb9ff06",
+      "tamanho": 14206
     }
   ],
   "novidades": [
+    {
+      "versao": "0.6",
+      "data": "25/12/2026",
+      "melhorias": [
+        "Barra de progresso na atualização, com o que falta fazer em cada etapa.",
+        "Se os arquivos novos já estiverem na pasta, o botão Atualizar só recarrega o programa.",
+        "Cada versão aparece uma vez só nesta lista."
+      ]
+    },
     {
       "versao": "0.5",
       "data": "25/12/2026",

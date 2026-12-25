@@ -62,7 +62,7 @@ aside{display:flex;flex-direction:column;gap:22px}
 dialog{background:var(--mesa);color:var(--ink);border:1px solid var(--linha);border-radius:12px;padding:24px;width:min(560px,calc(100vw - 32px));max-height:85vh;overflow-y:auto}
 dialog::backdrop{background:#120817cc}
 dialog h2{font-size:26px}dialog h3{margin:20px 0 4px;font-size:18px}dialog ul{margin:0;padding-left:20px}dialog .controles{margin:22px 0 0}
-#sitAtual:empty{display:none}#versaoApp.nova{background:var(--acento);color:var(--acento-ink);border-color:var(--acento);font-weight:700}
+#sitAtual:empty{display:none}#barraAtual{display:block;width:100%;height:14px;margin:0 0 16px;accent-color:var(--acento)}#versaoApp.nova,#minhaConta.nova{background:var(--acento);color:var(--acento-ink);border-color:var(--acento);font-weight:700}
 footer{max-width:1360px;margin:auto;padding:0 20px 28px;color:var(--fraco);font-size:14px}
 #telao{position:fixed;inset:0}
 #telao .slide{width:100%;height:100%}
@@ -79,6 +79,7 @@ footer{max-width:1360px;margin:auto;padding:0 20px 28px;color:var(--fraco);font-
     <button id="auto" aria-pressed="true">Automático</button><button id="manual" aria-pressed="false">Manual</button>
   </div>
   <a class="bt" id="abrir" href="#telao" target="_blank" rel="noopener">Abrir telão</a>
+  <button id="minhaConta" hidden></button>
   <button id="versaoApp" hidden></button>
   <claude-share></claude-share>
 </header>
@@ -119,9 +120,14 @@ footer{max-width:1360px;margin:auto;padding:0 20px 28px;color:var(--fraco);font-
 </div>
 
 <dialog id="novidades" aria-labelledby="tnov"><h2 id="tnov">Melhorias</h2>
-  <p id="sitAtual" role="status"></p><button class="ouvir" id="atualizar" hidden>Atualizar</button>
+  <p id="sitAtual" role="status"></p><progress id="barraAtual" max="100" aria-label="Progresso da atualização" hidden></progress><button class="ouvir" id="atualizar" hidden>Atualizar</button>
   <div id="listaNov"></div>
   <div class="controles"><button id="procurar">Procurar atualização</button><button id="fecharNov">Fechar</button></div></dialog>
+
+<dialog id="conta" aria-labelledby="tconta"><h2 id="tconta">Entre com a conta da igreja</h2>
+  <p id="sitConta" role="status"></p>
+  <p id="codigoConta" hidden>Código deste computador: <strong></strong><br><a style="color:inherit" target="_blank" rel="noopener">Abrir a página de novo</a></p>
+  <div class="controles"><button class="ouvir" id="entrarConta">Entrar</button><a class="bt" id="abrirConta" target="_blank" rel="noopener" hidden>Abrir minha conta</a><button id="conferirConta">Conferir de novo</button><button id="sairConta" hidden>Tirar este computador da conta</button><button id="fecharConta" hidden>Fechar</button></div></dialog>
 
 <div id="telao" hidden><div class="slide vitral apagado" id="grande"><div class="miolo"><p></p><b></b></div></div>
   <div class="barra" id="barra"><span id="espera">Telão pronto. Aguardando a mesa.</span><button id="cheia2">Tela cheia</button></div></div>

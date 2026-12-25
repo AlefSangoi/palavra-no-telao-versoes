@@ -124,7 +124,8 @@ async function procura() {
   $('atualizar').hidden = !novaVersao; $('atualizar').textContent = `Atualizar para ${novaVersao}`;
   $('sitAtual').textContent = !r.ok ? 'Não consegui verificar: ' + r.erro + '.' : novaVersao ? `A versão ${novaVersao} está pronta para baixar. ${r.dica || ''}`.trim() : 'Você está na versão mais nova.';
   if (r.loja) { $('atualizar').hidden = false; $('atualizar').textContent = 'Atualizar pela Microsoft Store'; $('sitAtual').textContent = 'As versões novas chegam pela Microsoft Store.'; }
-  listaNovidades([...(novaVersao ? r.novidades || [] : []), ...daqui]);
+  const novas = novaVersao ? r.novidades || [] : [];
+  listaNovidades([...novas, ...daqui.filter(b => !novas.some(n => n.versao === b.versao))]);
 }
 async function preparaVersao(e) {
   versaoAtual = e.versaoApp; $('versaoApp').hidden = false; $('versaoApp').textContent = `Versão ${versaoAtual}`;
@@ -136,9 +137,16 @@ $('versaoApp').onclick = () => $('novidades').showModal();
 $('fecharNov').onclick = () => $('novidades').close();
 $('novidades').addEventListener('cancel', e => { if (atualizandoJa) e.preventDefault(); });
 $('procurar').onclick = () => { $('sitAtual').textContent = 'Procurando.'; procura(); };
+const ETAPAS = { pasta: 'Escolha a pasta palavra-no-telao na janela que o Chrome abriu e permita a edição.', baixando: 'Baixando a nova versão', gravando: 'Gravando os arquivos' };
+function progresso(etapa, parte) {
+  const b = $('barraAtual'); b.hidden = !etapa; if (!etapa) return;
+  if (etapa === 'pasta') b.removeAttribute('value'); else b.value = parte;
+  $('sitAtual').textContent = etapa === 'pasta' ? ETAPAS.pasta : `${ETAPAS[etapa]}: ${parte}%`;
+}
+if (window.Ponte) Ponte.progresso = progresso;
 $('atualizar').onclick = async () => {
   if (ligado) { $('sitAtual').textContent = 'Pare de ouvir antes de atualizar, para não interromper o culto.'; return; }
-  const trava = x => { atualizandoJa = x; ['atualizar', 'procurar', 'fecharNov'].forEach(i => { $(i).disabled = x; }); };
+  const trava = x => { atualizandoJa = x; ['atualizar', 'procurar', 'fecharNov'].forEach(i => { $(i).disabled = x; }); if (!x) progresso(); };
   trava(true); $('sitAtual').textContent = 'Preparando a nova versão.';
   const r = await api('/api/atualizar', {}); if (!r.ok) { trava(false); $('sitAtual').textContent = 'Não atualizou: ' + r.erro + '.'; return; }
   if (r.loja) { trava(false); $('sitAtual').textContent = 'Abri a Microsoft Store. Clique em obter atualizações.'; return; }
@@ -150,6 +158,36 @@ $('atualizar').onclick = async () => {
   }
   trava(false); $('sitAtual').textContent = 'O programa não voltou. Abra o Palavra no Telão de novo.';
 };
+
+/* ---------- conta da igreja (só com a assinatura ligada no programa) ----------
+   A tela só trava na abertura. Depois de liberada, nada aqui interrompe o uso. */
+let contaLiberada = false, esperaConta = 0;
+const TEXTO_CONTA = {
+  entrar: 'Clique em Entrar. Seu navegador abre a página em que você libera este computador.',
+  bloqueada: 'A assinatura venceu. Renove na sua conta e clique em Conferir de novo.',
+  sem_internet: 'Não consegui conferir a assinatura. Confira a internet e clique em Conferir de novo.',
+};
+function mostraConta(r) {
+  clearTimeout(esperaConta); const livre = r.acesso === 'liberado', d = $('conta');
+  $('tconta').textContent = livre ? 'Conta da igreja' : r.acesso === 'bloqueada' ? 'Assinatura vencida' : r.acesso === 'sem_internet' ? 'Sem conexão com a conta' : 'Entre com a conta da igreja';
+  $('sitConta').textContent = r.erro ? `Não deu certo: ${r.erro}.` : r.falha && !livre ? r.falha[0].toUpperCase() + r.falha.slice(1) + '.' : r.codigo && !livre ? 'Libere este computador na página que abriu no navegador. Esta tela continua sozinha.'
+    : livre ? (r.naConta ? [r.igreja, r.estado === 'teste' ? 'Período de teste.' : '', r.aviso].filter(Boolean).join(' · ') : 'Este computador saiu da conta. O programa continua até você fechar.') : r.aviso || TEXTO_CONTA[r.acesso];
+  $('codigoConta').hidden = livre || !r.codigo; $('codigoConta').querySelector('strong').textContent = r.codigo || ''; $('codigoConta').querySelector('a').href = r.link || '#';
+  $('entrarConta').hidden = livre || r.acesso !== 'entrar'; $('conferirConta').hidden = livre || r.acesso === 'entrar';
+  $('abrirConta').hidden = !r.conta; $('abrirConta').href = r.conta || '#';
+  $('sairConta').hidden = !r.naConta; $('fecharConta').hidden = !livre;
+  $('minhaConta').hidden = !livre; $('minhaConta').textContent = r.aviso ? 'Conta: ver aviso' : 'Conta'; $('minhaConta').classList.toggle('nova', !!r.aviso);
+  if (livre && !contaLiberada) { contaLiberada = true; d.close(); } else if (!livre && !d.open) d.showModal();
+  if (!livre && r.codigo) esperaConta = setTimeout(() => api('/api/licenca').then(x => { if (x.ok) mostraConta(x); }), 1500);
+}
+async function confereConta() { if (window.Ponte) return; const r = await api('/api/licenca'); if (r.ok && r.ligada) mostraConta(r); }
+const pedeConta = async (b, rota) => { b.disabled = true; const r = await api(rota, {}); b.disabled = false; if (r.acesso) mostraConta(r); else $('sitConta').textContent = r.erro; };
+$('entrarConta').onclick = e => pedeConta(e.target, '/api/licenca/entrar');
+$('conferirConta').onclick = e => pedeConta(e.target, '/api/licenca/conferir');
+$('sairConta').onclick = e => pedeConta(e.target, '/api/licenca/sair');
+$('minhaConta').onclick = async () => { await confereConta(); if (!$('conta').open) $('conta').showModal(); };
+$('fecharConta').onclick = () => $('conta').close();
+$('conta').addEventListener('cancel', e => { if (!contaLiberada) e.preventDefault(); });
 
 /* ---------- projeção ---------- */
 function projeta(r, daFala) {
@@ -353,7 +391,7 @@ async function inicia() {
   const t = ehTelao(); $('telao').hidden = !t; $('mesa').hidden = t;
   if (t) { canal && canal.postMessage('oi'); return; }
   if (carregou) return; carregou = true;
-  if (LOCAL) ligacao();
+  if (LOCAL) { ligacao(); confereConta(); }
   try { const x = localStorage.getItem('tema'); if (x && [...$('tema').options].some(o => o.value === x)) { $('tema').value = x; slide.tema = x; desenha($('previa'), slide); } } catch {}
   try {
     const r = await fetch('biblia.json'); if (!r.ok) throw 0; const total = 3969829, le = r.body.getReader(), partes = []; let n = 0;

@@ -88,10 +88,24 @@ if (location.protocol === 'chrome-extension:') {
     if (!certa) throw Error('essa não é a pasta do programa. Escolha a pasta palavra-no-telao que você carregou no Chrome');
     await banco('readwrite', s => s.put(p, 'pasta')).catch(() => {}); return p;
   }
+  // Os arquivos da pasta podem já ser de uma versão nova que o Chrome ainda não recarregou. O manifesto é sempre gravado por último.
+  async function naPasta() {
+    const v = await fetch(chrome.runtime.getURL('manifest.json'), { cache: 'no-store' }).then(r => r.json()).then(m => m.version).catch(() => '');
+    return v && maisNova(v, chrome.runtime.getManifest().version) ? v : '';
+  }
+  const avanca = (etapa, parte) => { if (window.Ponte.progresso) window.Ponte.progresso(etapa, Math.min(100, Math.round(parte * 100))); };
+  async function baixa(r, soma) {
+    const le = r.body.getReader(), partes = []; let n = 0;
+    for (;;) { const { done, value } = await le.read(); if (done) break; partes.push(value); n += value.length; soma(n); }
+    return new Blob(partes).arrayBuffer();
+  }
   async function troca(pasta, a) {
+    const total = a.arquivos.reduce((t, x) => t + (x.tamanho || 0), 0) || 1, lidos = {};
+    avanca('baixando', 0);
     const novos = await Promise.all(a.arquivos.map(async x => {
       const r = await fetch(`${VERSOES}${a.versao}/${x.nome}`).catch(() => null); if (!r || !r.ok) throw Error('a internet caiu durante a atualização. Nada foi trocado');
-      const d = await r.arrayBuffer(), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(b => b.toString(16).padStart(2, '0')).join('');
+      const d = await baixa(r, n => { lidos[x.nome] = n; avanca('baixando', .85 * Math.min(1, Object.values(lidos).reduce((t, y) => t + y, 0) / total)); }).catch(() => { throw Error('a internet caiu durante a atualização. Nada foi trocado'); });
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', d))].map(b => b.toString(16).padStart(2, '0')).join('');
       if (h !== x.sha256) throw Error('um arquivo veio incompleto ou alterado. Nada foi trocado'); return { nome: x.nome, d };
     }));
     novos.sort((x, y) => (x.nome === 'manifest.json') - (y.nome === 'manifest.json')); // o manifesto por último
@@ -99,7 +113,7 @@ if (location.protocol === 'chrome-extension:') {
     try {
       for (const { nome, d } of novos) {
         const velho = await pasta.getFileHandle(nome).then(h => h.getFile()).then(f => f.arrayBuffer()).catch(() => null);
-        antes.push({ nome, velho }); await grava(pasta, nome, d);
+        antes.push({ nome, velho }); await grava(pasta, nome, d); avanca('gravando', .85 + .15 * antes.length / novos.length);
       }
     } catch {
       for (const { nome, velho } of antes) await (velho ? grava(pasta, nome, velho) : pasta.removeEntry(nome)).catch(() => {});
@@ -140,11 +154,15 @@ if (location.protocol === 'chrome-extension:') {
     },
     '/api/atualizacao': async () => {
       if (daLoja) { const r = await chrome.runtime.requestUpdateCheck(); return { nova: r.status === 'update_available', versao: r.version, novidades: [] }; }
-      const a = await anuncio(), v = chrome.runtime.getManifest().version;
+      const v = chrome.runtime.getManifest().version, disco = await naPasta(), a = await anuncio().catch(e => { if (!disco) throw e; return { versao: disco, novidades: [] }; });
+      if (disco && !maisNova(a.versao, disco)) return { nova: true, versao: disco, novidades: a.novidades.filter(n => maisNova(n.versao, v)), dica: 'Os arquivos já estão na pasta. Falta só recarregar, e o botão faz isso.' };
       return { nova: maisNova(a.versao, v), versao: a.versao, novidades: a.novidades.filter(n => maisNova(n.versao, v)), dica: await pastaSalva() ? '' : 'Na primeira vez, o Chrome pede a pasta do programa. Escolha a pasta palavra-no-telao, a mesma que você carregou no Chrome, e permita a edição.' };
     },
     '/api/atualizar': async () => {
       if (daLoja) { const r = await chrome.runtime.requestUpdateCheck(); setTimeout(() => chrome.runtime.reload(), 500); return { versao: r.version }; }
+      const disco = await naPasta();
+      if (disco && !maisNova((await anuncio().catch(() => ({ versao: disco }))).versao, disco)) { avanca('gravando', 1); setTimeout(() => chrome.runtime.reload(), 500); return { versao: disco }; }
+      avanca('pasta', 0);
       const pasta = await pedePasta(), a = await anuncio(); // a pasta vem primeiro, porque o Chrome só abre a janela logo após o clique
       if (!maisNova(a.versao, chrome.runtime.getManifest().version)) throw Error('você já está na versão mais nova');
       await troca(pasta, a); setTimeout(() => chrome.runtime.reload(), 500); return { versao: a.versao };
