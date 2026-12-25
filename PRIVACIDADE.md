@@ -2,7 +2,7 @@
 
 Atualizada em 25/12/2026.
 
-O Palavra no Telão não tem cadastro, anúncios nem estatísticas de uso. O autor do programa não recebe o som, o texto falado nem as configurações.
+Vale para a extensão do navegador e para o programa de Windows. O Palavra no Telão não tem anúncios nem estatísticas de uso. O autor não recebe o som, o texto falado, os versículos nem as configurações.
 
 ## Microfone e fala
 
@@ -10,15 +10,23 @@ O programa só usa o microfone depois que você aperta "Começar a ouvir" e perm
 
 ## Programa de projeção da igreja
 
-Se você ligar o programa ao Holyrics, ele envia a referência do versículo ao endereço que você informou, normalmente dentro da rede da igreja.
+Se você ligar o programa ao Holyrics, ao ProPresenter ou ao SPresenter, ele envia a referência e o texto do versículo ao endereço que você informou, normalmente dentro da rede da igreja. O navegador pede a sua permissão antes de falar com um endereço de outro computador.
 
 ## O que fica no seu computador
 
-O endereço, a porta, o token e a versão da Bíblia escolhida ficam guardados no seu computador, para não precisar digitar de novo. Preferências da página ficam no navegador.
+O endereço, a porta, o token do programa de projeção e a versão da Bíblia escolhida ficam guardados no seu computador, para não precisar digitar de novo. Preferências da página ficam no navegador.
+
+## Conta da igreja
+
+Se o programa pedir a conta da igreja e você clicar em Entrar, ele envia ao site fxsuite.com.br um código aleatório deste navegador ou computador, um nome para você reconhecê-lo (como "Chrome no macOS" ou o nome do computador) e a versão do programa. Depois disso, consulta o mesmo site para saber se a assinatura está em dia. Som, fala e versículos não são enviados. O que a conta guarda está em https://fxsuite.com.br/telao/privacidade/.
+
+## Uso dos dados
+
+Os dados servem só para as funções descritas aqui. Não são vendidos, não são usados para publicidade nem para avaliar crédito, e não são passados a terceiros fora do que está descrito nesta página. O uso segue a Política de Dados do Usuário da Chrome Web Store, incluindo os requisitos de Uso Limitado.
 
 ## Outras conexões
 
-A página carrega a fonte das letras do Google Fonts. Nas versões instaladas fora da Microsoft Store, o programa consulta o GitHub para saber se há versão nova. Esses serviços recebem o endereço de internet do computador, como em qualquer acesso a um site.
+A página carrega a fonte das letras do Google Fonts. Nas cópias instaladas fora das lojas, o programa consulta o GitHub para saber se há versão nova. Esses serviços recebem o endereço de internet do computador, como em qualquer acesso a um site.
 
 ## Contato
 
@@ -28,4 +36,4 @@ Dúvidas: abra um aviso em https://github.com/AlefSangoi/palavra-no-telao-versoe
 
 # Privacy policy (English summary)
 
-The app has no accounts, ads or analytics, and its author receives no audio, transcripts or settings. The microphone is used only after you press the listen button and allow access in the browser. Speech recognition is performed by your browser (Google Chrome or Microsoft Edge), which sends audio to its vendor's speech service under that vendor's privacy policy. Verse references are sent only to the Holyrics address you enter. Settings, including the Holyrics token, stay on your computer. The page loads a font from Google Fonts. Copies installed outside the Microsoft Store check GitHub for updates.
+This policy covers the browser extension and the Windows app. There are no ads or analytics, and the author receives no audio, transcripts, verses or settings. The microphone is used only after you press the listen button and allow access. Speech recognition is performed by your browser, which sends audio to its vendor's speech service under that vendor's privacy policy; nothing is recorded by the app. Verse references and text are sent only to the Holyrics, ProPresenter or SPresenter address you enter. Settings, including tokens, stay on your computer. If you sign in with a church account, the app sends fxsuite.com.br a random device code, a device label such as "Chrome on macOS" and the app version, and checks whether the subscription is active. The page loads a font from Google Fonts. Copies installed outside the stores check GitHub for updates. The use of information adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
