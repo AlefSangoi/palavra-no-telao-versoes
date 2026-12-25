@@ -1,5 +1,12 @@
 [
   {
+    "versao": "0.7",
+    "data": "25/12/2026",
+    "melhorias": [
+      "Com o SPresenter, dá para usar as Bíblias instaladas nele: escolha a versão na lista ou peça por voz, como já funciona no Holyrics."
+    ]
+  },
+  {
     "versao": "0.6",
     "data": "25/12/2026",
     "melhorias": [

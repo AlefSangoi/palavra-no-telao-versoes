@@ -1,10 +1,10 @@
 {
-  "versao": "0.6",
+  "versao": "0.7",
   "arquivos": [
     {
       "nome": "app.js",
-      "sha256": "500e71991b2e2fb7966feb597ffc5b47cbff0873f594fb365080114f06973d85",
-      "tamanho": 31460
+      "sha256": "b3bb0ee8a855fb3a2aa078237d3ea4587e9dbde0a94c20cba5c7e90426686cb6",
+      "tamanho": 32241
     },
     {
       "nome": "biblia.json",
@@ -28,26 +28,33 @@
     },
     {
       "nome": "index.html",
-      "sha256": "7ca6b4980ab549600e0e92c60954f5a5cdac0a937d73105f911448babb4a8951",
-      "tamanho": 11677
+      "sha256": "5c5de5a6534da553b8d67a36c32fee615d3ceec6cbbdbfbe33ab6715cd3feeeb",
+      "tamanho": 11708
     },
     {
       "nome": "manifest.json",
-      "sha256": "37d11d77de4f917922b034997606ff620b84e39d8fb93954bfb3495d4171faf8",
+      "sha256": "cd9f7507c81ddce26725d48a0d906d005856a6f91ff8832b6209bb14faf24d36",
       "tamanho": 619
     },
     {
       "nome": "novidades.json",
-      "sha256": "1ba83de487b3b59bc134b16f5671b0233fd17a9578f0fc57dd85234d86d2db6f",
-      "tamanho": 2181
+      "sha256": "5c8680b890f8eacd1f5336a0b7bf7c8cc9d6b864eca3628f532934c0ee05bea5",
+      "tamanho": 2407
     },
     {
       "nome": "ponte.js",
-      "sha256": "619cb8b69270e313e592d625e94bc961808b7439ee9a02830f4be7d63fb9ff06",
-      "tamanho": 14206
+      "sha256": "0715f22b97cb8643d8f906f53fb91cb7beb7bc7db81035521d7887dd48d7924a",
+      "tamanho": 15631
     }
   ],
   "novidades": [
+    {
+      "versao": "0.7",
+      "data": "25/12/2026",
+      "melhorias": [
+        "Com o SPresenter, dá para usar as Bíblias instaladas nele: escolha a versão na lista ou peça por voz, como já funciona no Holyrics."
+      ]
+    },
     {
       "versao": "0.6",
       "data": "25/12/2026",

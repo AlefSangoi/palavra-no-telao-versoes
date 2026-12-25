@@ -49,8 +49,9 @@ function publica(m) { slide = { ...slide, ...m, t: Math.max(Date.now(), slide.t 
 const PROGRAMAS = {
   holyrics: { nome: 'Holyrics', porta: '8091', dica: 'No Holyrics: Arquivo, Configurações, API Server. Ligue só o Local. Em Gerenciar permissões, crie um token com qualquer nome, marque ShowVerse, SetF9 e GetBibleVersionsV2 na coluna Local, e cole o token aqui. A opção Web é paga e não é necessária. Se o Holyrics está neste computador, use o endereço 127.0.0.1.' },
   propresenter: { nome: 'ProPresenter', porta: '', dica: 'No ProPresenter: ligue a rede em Settings, Network, e copie a porta. Depois crie uma mensagem chamada Versiculo com dois campos de texto: Texto e Referencia, e escolha o tema dela. Se o ProPresenter está neste computador, use o endereço 127.0.0.1.' },
-  spresenter: { nome: 'SPresenter', porta: '5050', dica: 'No SPresenter: em Configurações, Plugins, instale o plugin que você baixa aqui embaixo. Depois, em Configurações, API de integração, ligue a API, crie um token com a permissão plugins:invoke e cole aqui. O versículo usa o tema da sua Bíblia depois que você projetar um versículo por ela uma vez.' },
+  spresenter: { nome: 'SPresenter', porta: '5050', dica: 'No SPresenter: em Configurações, Plugins, instale o plugin que você baixa aqui embaixo. Depois, em Configurações, API de integração, ligue a API, crie um token com a permissão plugins:invoke e cole aqui. O versículo usa o tema da sua Bíblia depois que você projetar um versículo por ela uma vez. Depois de conectar, escolha acima uma das Bíblias instaladas no SPresenter e salve de novo.' },
 };
+const COM_VERSOES = ['holyrics', 'spresenter'];
 let destino = '', fila = Promise.resolve(), pendente = 0, versaoVoz = '', instaladas = [];
 const api = (rota, corpo) => window.Ponte ? Ponte.chama(rota, corpo) : fetch(rota, corpo ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) } : {}).then(r => r.json()).catch(() => ({ ok: false, erro: 'O programa Palavra no Telão foi fechado. Abra de novo.' }));
 const situacao = t => { $('sit').textContent = t || ''; };
@@ -63,7 +64,7 @@ function manda(rota, corpo) {
     const r = await api(rota, corpo), p = PROGRAMAS[destino];
     if (r.ok) { avisa(''); if (corpo.versao) versaoBoa = corpo.versao; situacao(corpo.ref ? `${corpo.ref} enviado ao ${p.nome}${corpo.versao ? ', ' + tituloDe(corpo.versao) : ''}.` : `Tela ${corpo.apagado ? 'apagada' : 'de volta'} no ${p.nome}.`); }
     else if (corpo.versao && corpo.versao !== versaoBoa) { // a versão pedida falhou: volta para a que funcionava
-      avisa(`Não consegui abrir ${tituloDe(corpo.versao)} no Holyrics. Confira se ela está instalada e liberada lá.`); escolheVersao(versaoBoa);
+      avisa(`Não consegui abrir ${tituloDe(corpo.versao)} no ${p.nome}. Confira se ela está instalada e liberada lá.`); escolheVersao(versaoBoa);
     } else avisa('Não foi para o telão: ' + r.erro + '.');
   });
 }
@@ -72,9 +73,9 @@ const tituloDe = v => (instaladas.find(x => x.versao === v) || {}).titulo || v;
 function escolheVersao(v) { versaoVoz = v; $('versao').value = v; if ($('versao').selectedIndex < 0) $('versao').value = ''; }
 // "Nova Almeida Atualizada": mostra de novo o versículo aberto nessa versão, e os próximos seguem nela.
 function trocaVersao(id) {
-  if (destino !== 'holyrics') return LOCAL && avisa('A troca de versão funciona com o Holyrics. Sem ele, só há a Bíblia Livre.');
+  if (!COM_VERSOES.includes(destino)) return LOCAL && avisa('A troca de versão funciona com o Holyrics e o SPresenter. Aqui, só há a Bíblia Livre.');
   const x = instaladas.find(y => y.id === id);
-  if (!x) return avisa(`${Escuta.nomeVersao(id)} não apareceu na lista de versões do seu Holyrics.`);
+  if (!x) return avisa(`${Escuta.nomeVersao(id)} não apareceu na lista de versões do seu ${PROGRAMAS[destino].nome}.`);
   if (x.versao === versaoVoz) return;
   escolheVersao(x.versao); situacao(`Versão: ${x.titulo}.`);
   if (atual && !slide.apagado && automatico) mandaVerso();
@@ -83,28 +84,34 @@ function mandaVerso() { manda('/api/enviar', { livro: atual.l + 1, cap: atual.c,
 function apagaTela(a) { publica({ apagado: a }); manda('/api/apagar', { apagado: a }); }
 function campos() {
   const d = $('destino').value, p = PROGRAMAS[d];
-  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = d !== 'holyrics'); document.querySelectorAll('#ligacao .tok').forEach(x => x.hidden = !p || d === 'propresenter'); document.querySelector('#ligacao .sp').hidden = d !== 'spresenter'; if (p) $('rotuloToken').textContent = `Token do ${p.nome}`;
+  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = !COM_VERSOES.includes(d)); document.querySelectorAll('#ligacao .tok').forEach(x => x.hidden = !p || d === 'propresenter'); document.querySelector('#ligacao .sp').hidden = d !== 'spresenter'; if (p) { $('rotuloToken').textContent = `Token do ${p.nome}`; $('rotuloVersao').textContent = `Versão da Bíblia no ${p.nome}`; $('versao').options[0].textContent = d === 'spresenter' ? 'Bíblia Livre, deste programa' : 'A que estiver em uso no Holyrics'; }
   $('dica').textContent = p ? p.dica : 'O versículo aparece no telão deste programa.';
 }
 async function versoes(atualV) {
+  versaoVoz = versaoBoa = atualV || '';
   const r = await api('/api/versoes'); if (!r.ok || !Array.isArray(r.versoes)) return;
-  instaladas = r.versoes.map(v => ({ versao: String(v.version || v.key), titulo: String(v.title), id: Escuta.versaoDoTitulo(String(v.title)) })).filter(v => !/^#shortcut/.test(v.versao));
-  $('versao').replaceChildren($('versao').options[0], ...r.versoes.map(v => { const o = document.createElement('option'); o.value = String(v.version || v.key); o.textContent = String(v.title); return o; }));
+  // No SPresenter o nome pode ser só a sigla: "ara" vira Almeida Revista e Atualizada.
+  const lista = r.versoes.map(v => {
+    const t = String(v.title), s = t.toUpperCase(), id = Escuta.versaoDoTitulo(t) || (Escuta.nomeVersao(s) !== s ? s : '');
+    return { versao: String(v.version || v.key), titulo: destino === 'spresenter' && id && t.length < 6 ? Escuta.nomeVersao(id) : t, id };
+  });
+  instaladas = lista.filter(v => !/^#shortcut/.test(v.versao));
+  $('versao').replaceChildren($('versao').options[0], ...lista.map(v => { const o = document.createElement('option'); o.value = v.versao; o.textContent = v.titulo; return o; }));
   versaoBoa = atualV || ''; escolheVersao(versaoBoa);
 }
 async function ligacao() {
   const e = await api('/api/estado'); if (!e.ok) return;
   preparaVersao(e); $('ligacao').hidden = false; destino = e.destino; $('destino').value = destino; $('ip').value = e.ip || '127.0.0.1'; $('porta').value = e.porta || '';
-  $('token').placeholder = e.temToken ? 'Token salvo' : ''; campos(); if (destino === 'holyrics') versoes(e.versao);
+  $('token').placeholder = e.temToken ? 'Token salvo' : ''; campos(); if (COM_VERSOES.includes(destino)) versoes(e.versao);
 }
-$('destino').onchange = () => { const p = PROGRAMAS[$('destino').value]; if (p) $('porta').value = p.porta; situacao(''); campos(); };
+$('destino').onchange = () => { const p = PROGRAMAS[$('destino').value]; if (p) $('porta').value = p.porta; $('versao').replaceChildren($('versao').options[0]); instaladas = []; versaoVoz = versaoBoa = ''; situacao(''); campos(); };
 $('fligacao').onsubmit = async ev => {
   ev.preventDefault(); situacao('Testando a conexão.');
   if (window.Ponte && !await Ponte.permite($('ip').value)) return situacao('O Chrome precisa da sua permissão para falar com esse endereço.');
   const r = await api('/api/config', { destino: $('destino').value, ip: $('ip').value, porta: $('porta').value, token: $('token').value, versao: $('versao').value });
   if (r.destino !== undefined) destino = r.destino;
   if (r.temToken) { $('token').value = ''; $('token').placeholder = 'Token salvo'; }
-  situacao(r.ok ? r.mensagem : 'Não conectou: ' + r.erro + '.'); if (r.ok && destino === 'holyrics') versoes(r.versao);
+  situacao(r.ok ? r.mensagem : 'Não conectou: ' + r.erro + '.'); if (r.ok && COM_VERSOES.includes(destino)) versoes(r.versao);
 };
 
 /* ---------- atualização e melhorias (só na versão instalada) ---------- */

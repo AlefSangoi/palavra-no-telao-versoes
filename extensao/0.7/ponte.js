@@ -49,6 +49,21 @@ if (location.protocol === 'chrome-extension:') {
     if (r.status === 404) throw Error('o plugin Palavra no Telão não está ativo no SPresenter. Instale em Configurações, Plugins');
     if (!r.ok) throw Error(`o SPresenter respondeu com erro ${r.status}`);
   }
+  // As Bíblias instaladas no SPresenter, nas mesmas rotas que o painel de Bíblia dele usa.
+  let lidas = {};
+  async function biblia(c, rota) {
+    const k = `${c.ip}:${c.porta}${rota}`; if (lidas[k]) return lidas[k];
+    const r = await pede(c, '/bible/' + rota).catch(() => null), d = r && r.ok && await r.json().catch(() => null);
+    if (!d) throw Error('não consegui ler essa Bíblia no SPresenter');
+    if (Object.keys(lidas).length > 40) lidas = {}; return lidas[k] = d;
+  }
+  async function textoDaIgreja(c, versao, v, livro) {
+    const u = encodeURIComponent, livros = await biblia(c, u(versao)); if (!Array.isArray(livros)) throw Error('não consegui ler essa Bíblia no SPresenter');
+    const l = livros.length === 66 ? livros[v.livro - 1] : livros.find(x => simples(x.name) === simples(livro));
+    const cap = l && await biblia(c, `${u(versao)}/${u(l.abbrev)}/${v.cap}`), achado = cap && (cap.verses || []).find(x => +x.verse === v.ver);
+    if (!achado) throw Error('esse versículo não existe nessa versão');
+    return String(achado.text).replace(/<[^>]*>/g, '').trim();
+  }
   let ultimo = null;
   const estado = c => ({ versaoApp: chrome.runtime.getManifest().version, destino: c.destino, ip: c.ip, porta: c.porta, versao: c.versao, temToken: !!c.token });
 
@@ -123,7 +138,11 @@ if (location.protocol === 'chrome-extension:') {
 
   const rotas = {
     '/api/estado': async () => estado(await le()),
-    '/api/versoes': async () => ({ versoes: await holyrics(await le(), 'GetBibleVersionsV2') }),
+    '/api/versoes': async () => {
+      const c = await le(); lidas = {};
+      if (c.destino === 'spresenter') return { versoes: (await biblia(c, 'versions')).map(v => ({ version: v, title: v })) };
+      return { versoes: c.destino === 'holyrics' ? await holyrics(c, 'GetBibleVersionsV2') : [] };
+    },
     '/api/config': async n => {
       const antes = await le(), c = { ...PADRAO }; for (const k in c) c[k] = String(n[k] || '').trim();
       if (!c.token && c.ip === antes.ip && c.porta === antes.porta) c.token = antes.token; // em branco mantém o salvo
@@ -141,7 +160,10 @@ if (location.protocol === 'chrome-extension:') {
     '/api/enviar': async v => {
       const c = await le(); ultimo = v;
       if (c.destino === 'propresenter') return propresenter(c, v);
-      if (c.destino === 'spresenter') return spresenter(c, 'mostrar', { livro: v.ref.replace(/ \S+$/, ''), capitulo: v.cap, versiculo: v.ver, texto: v.texto, versao: 'BLIVRE' });
+      if (c.destino === 'spresenter') {
+        const livro = v.ref.replace(/ \S+$/, ''), texto = v.versao ? await textoDaIgreja(c, v.versao, v, livro) : v.texto;
+        return spresenter(c, 'mostrar', { livro, capitulo: v.cap, versiculo: v.ver, texto, versao: v.versao || 'BLIVRE' });
+      }
       if (apagado) { await holyrics(c, 'SetF9', { enable: false }); apagado = false; }
       const n = (x, q) => String(x).padStart(q, '0'), corpo = { id: n(v.livro, 2) + n(v.cap, 3) + n(v.ver, 3) }; if (v.versao || c.versao) corpo.version = v.versao || c.versao;
       await holyrics(c, 'ShowVerse', corpo);
