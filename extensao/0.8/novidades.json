@@ -1,5 +1,12 @@
 [
   {
+    "versao": "0.8",
+    "data": "25/12/2026",
+    "melhorias": [
+      "O programa cria sozinho, no ProPresenter, a mensagem que mostra o versículo. Basta informar a porta e clicar em Salvar e testar."
+    ]
+  },
+  {
     "versao": "0.7",
     "data": "25/12/2026",
     "melhorias": [

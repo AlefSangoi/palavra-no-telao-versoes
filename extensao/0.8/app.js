@@ -48,7 +48,7 @@ function publica(m) { slide = { ...slide, ...m, t: Math.max(Date.now(), slide.t 
 /* ---------- envio ao Holyrics, ProPresenter ou SPresenter (só na versão instalada) ---------- */
 const PROGRAMAS = {
   holyrics: { nome: 'Holyrics', porta: '8091', dica: 'No Holyrics: Arquivo, Configurações, API Server. Ligue só o Local. Em Gerenciar permissões, crie um token com qualquer nome, marque ShowVerse, SetF9 e GetBibleVersionsV2 na coluna Local, e cole o token aqui. A opção Web é paga e não é necessária. Se o Holyrics está neste computador, use o endereço 127.0.0.1.' },
-  propresenter: { nome: 'ProPresenter', porta: '', dica: 'No ProPresenter: ligue a rede em Settings, Network, e copie a porta. Depois crie uma mensagem chamada Versiculo com dois campos de texto: Texto e Referencia, e escolha o tema dela. Se o ProPresenter está neste computador, use o endereço 127.0.0.1.' },
+  propresenter: { nome: 'ProPresenter', porta: '', dica: 'No ProPresenter: abra Preferências, Rede, marque Ativar Rede e copie a porta para cá. Ao salvar, o programa cria no ProPresenter a mensagem Palavra no Telão, que leva o texto ao telão. Se o ProPresenter está neste computador, use o endereço 127.0.0.1.' },
   spresenter: { nome: 'SPresenter', porta: '5050', dica: 'No SPresenter: em Configurações, Plugins, instale o plugin que você baixa aqui embaixo. Depois, em Configurações, API de integração, ligue a API, crie um token com a permissão plugins:invoke e cole aqui. O versículo usa o tema da sua Bíblia depois que você projetar um versículo por ela uma vez. Depois de conectar, escolha acima uma das Bíblias instaladas no SPresenter e salve de novo.' },
 };
 const COM_VERSOES = ['holyrics', 'spresenter'];
