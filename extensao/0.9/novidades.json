@@ -1,5 +1,13 @@
 [
   {
+    "versao": "0.9",
+    "data": "25/12/2026",
+    "melhorias": [
+      "ProPresenter: o slide que estava no telão sai quando o versículo entra, para os textos não ficarem um sobre o outro. Dá para desligar.",
+      "ProPresenter 7.15: corrigido o aviso de que a mensagem não foi criada quando ela só demorou a aparecer."
+    ]
+  },
+  {
     "versao": "0.8",
     "data": "25/12/2026",
     "melhorias": [

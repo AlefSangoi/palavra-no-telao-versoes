@@ -84,7 +84,7 @@ function mandaVerso() { manda('/api/enviar', { livro: atual.l + 1, cap: atual.c,
 function apagaTela(a) { publica({ apagado: a }); manda('/api/apagar', { apagado: a }); }
 function campos() {
   const d = $('destino').value, p = PROGRAMAS[d];
-  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = !COM_VERSOES.includes(d)); document.querySelectorAll('#ligacao .tok').forEach(x => x.hidden = !p || d === 'propresenter'); document.querySelector('#ligacao .sp').hidden = d !== 'spresenter'; if (p) { $('rotuloToken').textContent = `Token do ${p.nome}`; $('rotuloVersao').textContent = `Versão da Bíblia no ${p.nome}`; $('versao').options[0].textContent = d === 'spresenter' ? 'Bíblia Livre, deste programa' : 'A que estiver em uso no Holyrics'; }
+  document.querySelectorAll('#ligacao .prog').forEach(x => x.hidden = !p); document.querySelectorAll('#ligacao .hol').forEach(x => x.hidden = !COM_VERSOES.includes(d)); document.querySelectorAll('#ligacao .tok').forEach(x => x.hidden = !p || d === 'propresenter'); document.querySelector('#ligacao .sp').hidden = d !== 'spresenter'; document.querySelector('#ligacao .pp').hidden = d !== 'propresenter'; if (p) { $('rotuloToken').textContent = `Token do ${p.nome}`; $('rotuloVersao').textContent = `Versão da Bíblia no ${p.nome}`; $('versao').options[0].textContent = d === 'spresenter' ? 'Bíblia Livre, deste programa' : 'A que estiver em uso no Holyrics'; }
   $('dica').textContent = p ? p.dica : 'O versículo aparece no telão deste programa.';
 }
 async function versoes(atualV) {
@@ -101,14 +101,14 @@ async function versoes(atualV) {
 }
 async function ligacao() {
   const e = await api('/api/estado'); if (!e.ok) return;
-  preparaVersao(e); $('ligacao').hidden = false; destino = e.destino; $('destino').value = destino; $('ip').value = e.ip || '127.0.0.1'; $('porta').value = e.porta || '';
+  preparaVersao(e); $('ligacao').hidden = false; destino = e.destino; $('destino').value = destino; $('ip').value = e.ip || '127.0.0.1'; $('porta').value = e.porta || ''; $('tiraSlide').checked = !e.manterSlide;
   $('token').placeholder = e.temToken ? 'Token salvo' : ''; campos(); if (COM_VERSOES.includes(destino)) versoes(e.versao);
 }
 $('destino').onchange = () => { const p = PROGRAMAS[$('destino').value]; if (p) $('porta').value = p.porta; $('versao').replaceChildren($('versao').options[0]); instaladas = []; versaoVoz = versaoBoa = ''; situacao(''); campos(); };
 $('fligacao').onsubmit = async ev => {
   ev.preventDefault(); situacao('Testando a conexão.');
   if (window.Ponte && !await Ponte.permite($('ip').value)) return situacao('O Chrome precisa da sua permissão para falar com esse endereço.');
-  const r = await api('/api/config', { destino: $('destino').value, ip: $('ip').value, porta: $('porta').value, token: $('token').value, versao: $('versao').value });
+  const r = await api('/api/config', { destino: $('destino').value, ip: $('ip').value, porta: $('porta').value, token: $('token').value, versao: $('versao').value, manterSlide: $('tiraSlide').checked ? '' : '1' });
   if (r.destino !== undefined) destino = r.destino;
   if (r.temToken) { $('token').value = ''; $('token').placeholder = 'Token salvo'; }
   situacao(r.ok ? r.mensagem : 'Não conectou: ' + r.erro + '.'); if (r.ok && COM_VERSOES.includes(destino)) versoes(r.versao);

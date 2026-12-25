@@ -1,7 +1,7 @@
 /* Na extensão do Chrome, este arquivo faz o papel do programa local (main.go):
    guarda a configuração e fala com o Holyrics, o ProPresenter ou o SPresenter. Fora da extensão, não faz nada. */
 if (location.protocol === 'chrome-extension:') {
-  const PADRAO = { destino: '', ip: '', porta: '', token: '', versao: '' };
+  const PADRAO = { destino: '', ip: '', porta: '', token: '', versao: '', manterSlide: '' };
   let apagado = false;
   const le = async () => ({ ...PADRAO, ...(await chrome.storage.local.get('config')).config });
   const local = ip => ['127.0.0.1', 'localhost'].includes(ip.trim());
@@ -35,7 +35,9 @@ if (location.protocol === 'chrome-extension:') {
   /* Cada versículo é gravado como texto simples na mensagem "Palavra no Telão", que é só do programa, e disparado.
      Quem montou uma mensagem Versiculo com os campos Texto e Referencia continua com ela, se o ProPresenter informar os campos
      (a 7.15 devolve a lista vazia e só um código no texto, então ali não dá para saber o nome de cada campo). */
-  const daqui = m => m.id && simples(m.id.name) === 'palavra no telao', campos = m => (m.tokens || []).map(x => x.name).filter(Boolean);
+  const daqui = m => m.id && simples(m.id.name).startsWith('palavra no tel'), campos = m => (m.tokens || []).map(x => x.name).filter(Boolean);
+  // Montada à mão na 7.15: os campos existem, mas a API não diz o nome deles. Só serve de reserva, disparada pelos nomes combinados.
+  const semNomes = m => daIgreja(m) && !campos(m).length && /\$\{/.test(m.message || '');
   const daIgreja = m => m.id && simples(m.id.name) === 'versiculo', comCampos = m => daIgreja(m) && campos(m).some(t => simples(t) === 'texto');
   // Os temas vêm em grupos dentro de grupos, e a mensagem usa um slide de tema.
   async function tema(c) {
@@ -51,37 +53,69 @@ if (location.protocol === 'chrome-extension:') {
   }
   const igual = (a, b) => JSON.stringify([a.id.name, a.message, campos(a), a.theme && a.theme.uuid]) === JSON.stringify([b.id.name, b.message, campos(b), b.theme && b.theme.uuid]);
   const rotaDa = m => '/v1/message/' + encodeURIComponent(m.id.uuid), regrava = (c, m) => pede(c, rotaDa(m), { ...json(m), method: 'PUT' });
+  // O ProPresenter pode responder 200 antes de a mudança aparecer na lista.
+  async function esperaPro(c, serve) {
+    for (let i = 0; ; i++) { const l = await mensagens(c), m = serve(l); if (m || i === 5) return m; await new Promise(z => setTimeout(z, 350)); }
+  }
+  async function gravaTexto(c, m, texto) {
+    const r = await regrava(c, { ...m, message: texto, tokens: [] }).catch(() => null);
+    if (!r || !r.ok) throw Error(`o ProPresenter não aceitou o texto do versículo (${r ? 'resposta ' + r.status : 'sem resposta'})`);
+  }
   async function criaMensagem(c, antes) {
     const v = antes.find(daIgreja), t = v && v.theme && v.theme.uuid ? { id: v.theme, nome: v.theme.name } : await tema(c);
     const corpo = { message: 'Palavra no Telão', tokens: [], theme: t.id }, extras = { visible_on_network: true, is_active: false };
     // Só o nome vai no id: com uuid vazio e índice 0, há versões que trocam a primeira mensagem em vez de criar outra. Um uuid novo não aponta para nenhuma.
-    // Os extras existem da 7.16 em diante. Cada tentativa só acontece se a anterior foi recusada.
+    // Os extras existem da 7.16 em diante. Cada tentativa só acontece se a anterior não criou nada, mesmo com resposta 200.
     const so = { name: 'Palavra no Telão' }, inteiro = { ...so, uuid: crypto.randomUUID(), index: antes.length };
-    let depois = antes, mudou = [], codigo = 0;
+    const eh = (a, b) => a.id.uuid === b.id.uuid; let resposta = '';
     for (const x of [{ id: so, ...corpo, ...extras }, { id: so, ...corpo }, { id: inteiro, ...corpo, ...extras }, { id: inteiro, ...corpo }]) {
-      const r = await pede(c, '/v1/messages', json(x)).catch(() => null); codigo = r ? r.status : 0;
-      depois = await mensagens(c); mudou = antes.filter(a => { const d = depois.find(y => y.id.uuid === a.id.uuid); return d && !igual(a, d); });
-      if (!r || r.ok || mudou.length || depois.some(daqui)) break;
+      const r = await pede(c, '/v1/messages', json(x)).catch(() => null); if (!r) { resposta = 'sem resposta'; break; }
+      resposta = `resposta ${r.status} ${(await r.text().catch(() => '')).slice(0, 120)}`.trim();
+      const novo = await (r.ok ? esperaPro : (c, f) => mensagens(c).then(f))(c, l => {
+        const mudou = antes.filter(a => l.some(d => eh(a, d) && !igual(a, d))), nova = l.find(d => !antes.some(a => eh(a, d))); return (mudou.length || nova) && { mudou, nova };
+      });
+      if (!novo) continue;
+      for (const a of novo.mudou) await regrava(c, a).catch(() => {});
+      if (novo.mudou.length) throw Error(`o ProPresenter alterou a mensagem "${novo.mudou[0].id.name}" em vez de criar outra. Pedi para ele voltar como estava, mas confira. Crie à mão uma mensagem chamada Palavra no Telão e clique de novo em Salvar e testar`);
+      if (!daqui(novo.nova)) { // criou, mas sem o nome
+        await regrava(c, { ...novo.nova, id: { ...novo.nova.id, name: so.name } }).catch(() => {});
+        if (!await esperaPro(c, l => l.find(daqui))) throw Error(`o ProPresenter criou a mensagem com o nome "${novo.nova.id.name}". Mude o nome dela para Palavra no Telão e clique de novo em Salvar e testar`);
+      }
+      return t.nome;
     }
-    for (const a of mudou) await regrava(c, a).catch(() => {});
-    if (mudou.length) throw Error(`o ProPresenter alterou a mensagem "${mudou[0].id.name}" em vez de criar outra. Pedi para ele voltar como estava, mas confira. Crie à mão uma mensagem chamada Palavra no Telão e clique de novo em Salvar e testar`);
-    if (!depois.some(daqui)) throw Error(`o ProPresenter não aceitou criar a mensagem (resposta ${codigo}). Crie à mão uma mensagem chamada Palavra no Telão, com qualquer texto, e clique de novo em Salvar e testar`);
-    return t.nome;
+    throw Error(`o ProPresenter não criou a mensagem (${resposta}). Crie à mão uma mensagem chamada Palavra no Telão, com qualquer texto, e clique de novo em Salvar e testar`);
   }
   async function preparaPro(c) {
-    const l = await mensagens(c), pronta = l.find(comCampos) || l.find(daqui), t = pronta ? '' : await criaMensagem(c, l);
+    const l = await mensagens(c); let aviso; soReserva = false; const feita = l.find(comCampos), reserva = l.find(semNomes);
+    if (feita) aviso = `O versículo vai pela mensagem ${feita.id.name}.`;
+    else try {
+      aviso = 'O versículo vai pela mensagem Palavra no Telão.';
+      if (!l.some(daqui)) aviso = `Criei nele a mensagem Palavra no Telão, com o tema ${await criaMensagem(c, l)}. Para mudar a aparência, troque o tema dela em Mensagens.`;
+      // Confere agora se o texto fica mesmo gravado, e não no meio do culto. Com uma mensagem no ar, não toca em nada.
+      const m = (await mensagens(c)).find(daqui), prova = m && m.message === 'Palavra no Telão' ? 'Palavra no Telão.' : 'Palavra no Telão';
+      const camadas = await pede(c, '/v1/status/layers').then(r => r.json()).catch(() => null);
+      if (m && camadas && camadas.messages === false) { await gravaTexto(c, m, prova); if (!await esperaPro(c, x => x.find(y => daqui(y) && y.message === prova))) throw Error('o ProPresenter aceitou o texto, mas não gravou na mensagem Palavra no Telão'); }
+    } catch (e) {
+      if (!reserva) throw e;
+      aviso = `Vou usar a sua mensagem ${reserva.id.name}, com os campos Texto e Referencia. Mostre um versículo e confira se ele aparece. Detalhe: ${e.message}.`;
+      soReserva = true;
+    }
     const v = await pede(c, '/v1/look/current').then(r => r.json()).catch(() => null), telas = v && Array.isArray(v.screens) ? v.screens : [];
-    return 'ProPresenter conectado. ' + (pronta ? `O versículo vai pela mensagem ${pronta.id.name}.` : `Criei nele a mensagem Palavra no Telão, com o tema ${t}. Para mudar a aparência, troque o tema dela em Mensagens.`)
+    return 'ProPresenter conectado. ' + aviso
       + (telas.length && telas.every(x => x.messages === false) ? ' Atenção: as mensagens estão desligadas no Look atual do ProPresenter. Ligue lá, senão o versículo não aparece.' : '');
   }
+  let soReserva = false; // a gravação falhou no teste: usa a mensagem da igreja mesmo que a do programa exista
   async function propresenter(c, v) {
-    const l = await mensagens(c), feita = l.find(comCampos), m = feita || l.find(daqui), limpo = x => String(x).replace(/[{}]/g, '');
+    const l = await mensagens(c), feita = l.find(comCampos), minha = l.find(daqui), reserva = l.find(semNomes);
+    const m = feita || (soReserva && reserva) || minha || reserva, limpo = x => String(x).replace(/[{}]/g, '');
     if (!m) throw Error('falta a mensagem Palavra no Telão no ProPresenter. Clique em Salvar e testar, e o programa cria');
     const aceita = async (p, oque) => { const r = await p.catch(() => null); if (!r || !r.ok) throw Error(`o ProPresenter não aceitou ${oque} (${r ? 'resposta ' + r.status : 'sem resposta'})`); };
     if (!v) return aceita(pede(c, rotaDa(m) + '/clear'), 'limpar a mensagem');
-    const valor = { texto: v.texto, referencia: v.ref };
-    if (!feita) await aceita(regrava(c, { ...m, message: `${limpo(v.texto)}\n${limpo(v.ref)}`, tokens: [] }), 'o texto do versículo');
-    await aceita(pede(c, rotaDa(m) + '/trigger', json(feita ? campos(m).filter(t => simples(t) in valor).map(t => ({ name: t, text: { text: valor[simples(t)] } })) : [])), 'mostrar a mensagem');
+    const valor = { texto: v.texto, referencia: v.ref }, nomes = m === feita ? campos(m).filter(t => simples(t) in valor) : m === minha ? [] : ['Texto', 'Referencia'];
+    if (m === minha) await gravaTexto(c, m, `${limpo(v.texto)}\n${limpo(v.ref)}`);
+    // Só a camada do slide sai, para os dois textos não ficarem um sobre o outro. Fundo, vídeo e áudio continuam.
+    if (!c.manterSlide) await pede(c, '/v1/clear/layer/slide').catch(() => {});
+    await aceita(pede(c, rotaDa(m) + '/trigger', json(nomes.map(t => ({ name: t, text: { text: valor[simples(t)] } })))), 'mostrar a mensagem');
   }
 
   /* SPresenter: o plugin da pasta spresenter atende pela API de integração */
@@ -110,7 +144,7 @@ if (location.protocol === 'chrome-extension:') {
     return String(achado.text).replace(/<[^>]*>/g, '').trim();
   }
   let ultimo = null;
-  const estado = c => ({ versaoApp: chrome.runtime.getManifest().version, destino: c.destino, ip: c.ip, porta: c.porta, versao: c.versao, temToken: !!c.token });
+  const estado = c => ({ versaoApp: chrome.runtime.getManifest().version, destino: c.destino, ip: c.ip, porta: c.porta, versao: c.versao, manterSlide: c.manterSlide, temToken: !!c.token });
 
   /* ---------- atualização ----------
      Pela Chrome Web Store, a loja entrega a versão nova. Instalada pelo .zip, a própria mesa troca

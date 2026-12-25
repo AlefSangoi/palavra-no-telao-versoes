@@ -1,10 +1,10 @@
 {
-  "versao": "0.8",
+  "versao": "0.9",
   "arquivos": [
     {
       "nome": "app.js",
-      "sha256": "abdb8654820e4d655b62a99c2d9ca2a12c624ebbd0f1e08bacc63ad6e5697b77",
-      "tamanho": 32249
+      "sha256": "2af56a91f1c8338a1a8f2e5378001208f87a2d72503ae7944a61fb0ca5178a27",
+      "tamanho": 32408
     },
     {
       "nome": "biblia.json",
@@ -28,26 +28,34 @@
     },
     {
       "nome": "index.html",
-      "sha256": "5c5de5a6534da553b8d67a36c32fee615d3ceec6cbbdbfbe33ab6715cd3feeeb",
-      "tamanho": 11708
+      "sha256": "4d52c2aa9ecee519bdd6599e3949fbef436c277c0d53c92a961936af188b4a58",
+      "tamanho": 11974
     },
     {
       "nome": "manifest.json",
-      "sha256": "bc5b80e696cabe8853ae0af452e154ebead70d8080591a2a0e8b4efc341ff058",
+      "sha256": "e9a6162ba8a3ce03d9cd257dd98cc1ed02fe351c44de3167db1991edd8b62bfd",
       "tamanho": 619
     },
     {
       "nome": "novidades.json",
-      "sha256": "750f26bf422c0f3e3efe6ebe83208c632c2c2ff70cf293fe415a6f3ee19997f0",
-      "tamanho": 2626
+      "sha256": "7ef2b9384545143f68f8906e654d1416ff5ea68e57090097477d583c2354db13",
+      "tamanho": 2969
     },
     {
       "nome": "ponte.js",
-      "sha256": "68e90e5301113e89a6d6b5bedbc8c3475ed0ba52c8e74089addb515aa4c8ad51",
-      "tamanho": 20396
+      "sha256": "2831b6b67dc9ffc3f9f5bc65ca6d23eb542f079b00aeeccb471756f828bdf9d3",
+      "tamanho": 23256
     }
   ],
   "novidades": [
+    {
+      "versao": "0.9",
+      "data": "25/12/2026",
+      "melhorias": [
+        "ProPresenter: o slide que estava no telão sai quando o versículo entra, para os textos não ficarem um sobre o outro. Dá para desligar.",
+        "ProPresenter 7.15: corrigido o aviso de que a mensagem não foi criada quando ela só demorou a aparecer."
+      ]
+    },
     {
       "versao": "0.8",
       "data": "25/12/2026",
