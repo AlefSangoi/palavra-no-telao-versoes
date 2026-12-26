@@ -1,6 +1,6 @@
 # Política de privacidade do Palavra no Telão
 
-Atualizada em 25/12/2026.
+Atualizada em 26/12/2026.
 
 Vale para a extensão do navegador e para o programa de Windows. O Palavra no Telão não tem anúncios nem estatísticas de uso. O autor não recebe o som, o texto falado, os versículos nem as configurações.
 
@@ -28,6 +28,8 @@ A partir da versão 1.1, você pode usar um celular como microfone. O som vai di
 
 Se você ligar a abertura de músicas pela voz, o programa lê o título e o artista das músicas no Holyrics ou no SPresenter da igreja, para reconhecer o nome falado. Essa lista fica no computador.
 
+Se você ligar a letra que passa sozinha, o programa lê a letra da música que está na tela do Holyrics ou do SPresenter e a compara com o canto. Essa comparação é feita no seu computador, dentro do programa. O som e a letra não são gravados nem enviados por ela.
+
 ## Uso dos dados
 
 Os dados servem só para as funções descritas aqui. Não são vendidos, não são usados para publicidade nem para avaliar crédito, e não são passados a terceiros fora do que está descrito nesta página. O uso segue a Política de Dados do Usuário da Chrome Web Store, incluindo os requisitos de Uso Limitado.
@@ -44,4 +46,4 @@ Dúvidas: abra um aviso em https://github.com/AlefSangoi/palavra-no-telao-versoe
 
 # Privacy policy (English summary)
 
-This policy covers the browser extension and the Windows app. There are no ads or analytics, and the author receives no audio, transcripts, verses or settings. The microphone is used only after you press the listen button and allow access. Speech recognition is performed by your browser, which sends audio to its vendor's speech service under that vendor's privacy policy; nothing is recorded by the app. From version 1.1, a phone can be used as the microphone: audio goes directly from the phone to the computer, fxsuite.com.br only holds two encrypted pairing messages for up to 12 hours, and a Cloudflare STUN server sees the devices' IP addresses, not the audio. If voice song opening is turned on, song titles and artists are read from the church's own software and stay on the computer. Verse references and text are sent only to the Holyrics, ProPresenter or SPresenter address you enter. Settings, including tokens, stay on your computer. If you sign in with a church account, the app sends fxsuite.com.br a random device code, a device label such as "Chrome on macOS" and the app version, and checks whether the subscription is active. The page loads a font from Google Fonts. Copies installed outside the stores check GitHub for updates. The use of information adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
+This policy covers the browser extension and the Windows app. There are no ads or analytics, and the author receives no audio, transcripts, verses or settings. The microphone is used only after you press the listen button and allow access. Speech recognition is performed by your browser, which sends audio to its vendor's speech service under that vendor's privacy policy; nothing is recorded by the app. From version 1.1, a phone can be used as the microphone: audio goes directly from the phone to the computer, fxsuite.com.br only holds two encrypted pairing messages for up to 12 hours, and a Cloudflare STUN server sees the devices' IP addresses, not the audio. If voice song opening is turned on, song titles and artists are read from the church's own software and stay on the computer. If automatic lyrics are turned on, the lyrics on screen are read from the church's own software and matched to the singing on the computer itself; this feature neither records nor sends audio or lyrics. Verse references and text are sent only to the Holyrics, ProPresenter or SPresenter address you enter. Settings, including tokens, stay on your computer. If you sign in with a church account, the app sends fxsuite.com.br a random device code, a device label such as "Chrome on macOS" and the app version, and checks whether the subscription is active. The page loads a font from Google Fonts. Copies installed outside the stores check GitHub for updates. The use of information adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
