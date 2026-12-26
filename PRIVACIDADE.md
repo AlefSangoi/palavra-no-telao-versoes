@@ -30,6 +30,8 @@ Se você ligar a abertura de músicas pela voz, o programa lê o título e o art
 
 Se você ligar a letra que passa sozinha, o programa lê a letra da música que está na tela do Holyrics ou do SPresenter e a compara com o canto. Essa comparação é feita no seu computador, dentro do programa. O som e a letra não são gravados nem enviados por ela.
 
+Se você ligar também a abertura da letra pelo canto, o programa lê as letras das músicas da biblioteca do Holyrics, para descobrir qual está sendo cantada. Elas ficam na memória do computador enquanto a página está aberta e não são enviadas.
+
 ## Uso dos dados
 
 Os dados servem só para as funções descritas aqui. Não são vendidos, não são usados para publicidade nem para avaliar crédito, e não são passados a terceiros fora do que está descrito nesta página. O uso segue a Política de Dados do Usuário da Chrome Web Store, incluindo os requisitos de Uso Limitado.
